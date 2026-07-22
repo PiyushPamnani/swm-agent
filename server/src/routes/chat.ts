@@ -75,7 +75,7 @@ router.post("/", async (req, res) => {
     const userContent = imageUrl
       ? [
           ...(message.trim() ? [{ type: "text" as const, text: message }] : []),
-          { type: "image" as const, image: imageUrl, mediaType: "image/*" },
+          { type: "file" as const, data: imageUrl, mediaType: "image/*" },
         ]
       : message;
 

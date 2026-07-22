@@ -172,7 +172,11 @@ LATEST MESSAGE:
               role: "user" as const,
               content: [
                 { type: "text" as const, text: instructions },
-                { type: "image" as const, image: referenceCakeImage as string },
+                {
+                  type: "file" as const,
+                  data: referenceCakeImage as string,
+                  mediaType: "image/*",
+                },
               ],
             },
           ]
