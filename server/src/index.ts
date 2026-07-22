@@ -43,13 +43,17 @@ app.use(
   },
 );
 
-Promise.all([migrateOrderDb()])
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`✅ RAG server ready at http://localhost:${PORT}`);
+if (!process.env.VERCEL) {
+  Promise.all([migrateOrderDb()])
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`✅ RAG server ready at http://localhost:${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error("Failed to initialize server:", err);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error("Failed to initialize server:", err);
-    process.exit(1);
-  });
+}
+
+export default app;

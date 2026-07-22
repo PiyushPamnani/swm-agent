@@ -11,10 +11,11 @@ export function getOrCreateResourceId(req: Request, res: Response): string {
   }
 
   const resourceId = randomUUID();
+  const isProd = process.env.NODE_ENV === "production";
   res.cookie(SESSION_COOKIE, resourceId, {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd,
     maxAge: ONE_YEAR_MS,
   });
   return resourceId;
