@@ -41,3 +41,5 @@ export const handler = async (req: IncomingMessage, res: ServerResponse) => {
     );
   }
 };
+
+export default handler;
