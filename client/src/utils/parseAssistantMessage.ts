@@ -1,4 +1,4 @@
-export interface ParsedAssistantMessage {
+interface ParsedAssistantMessage {
   text: string;
   options: string[];
   allowOther: boolean;

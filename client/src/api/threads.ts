@@ -1,17 +1,5 @@
+import type { ThreadMessage, ThreadSummary } from "../types";
 import { API_BASE_URL } from "./config";
-
-export interface ThreadSummary {
-  id: string;
-  title: string | null;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface ThreadMessage {
-  role: string;
-  content: string;
-  imageContent?: string;
-}
 
 const json = async <T>(response: Response): Promise<T> => {
   if (!response.ok) {

@@ -1,9 +1,10 @@
 import { Avatar, Box, Paper, Stack, Typography } from "@mui/material";
-import CakeRoundedIcon from "@mui/icons-material/CakeRounded";
-import type { ChatMessage } from "../types/chat";
+import { CakeRounded } from "@mui/icons-material";
+
 import { QuestionOptions } from "./QuestionOptions";
 import { TypingIndicator } from "./TypingIndicator";
 import { formatMessageText } from "../utils/formatText";
+import type { ChatMessage } from "../types";
 
 interface MessageBubbleProps {
   message: ChatMessage;
@@ -41,7 +42,7 @@ export const MessageBubble = ({
             display: { xs: "none", sm: "flex" },
           }}
         >
-          <CakeRoundedIcon sx={{ fontSize: 18 }} />
+          <CakeRounded sx={{ fontSize: 18 }} />
         </Avatar>
       )}
 

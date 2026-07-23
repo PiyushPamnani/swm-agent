@@ -1,8 +1,11 @@
 import { generateText, Output } from "ai";
+
 import { ollama } from "ai-sdk-ollama";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
+
 import { z } from "zod";
+
 import { orderDb } from "./orderDb";
 
 const EXTRACTION_MODEL = process.env.OLLAMA_MODEL;

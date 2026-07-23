@@ -8,9 +8,12 @@ import {
   Toolbar,
   Typography,
 } from "@mui/material";
-import AddCircleRoundedIcon from "@mui/icons-material/AddCircleRounded";
-import CakeRoundedIcon from "@mui/icons-material/CakeRounded";
-import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
+import {
+  AddCircleRounded,
+  CakeRounded,
+  MenuRounded,
+} from "@mui/icons-material";
+
 import { colors } from "../theme/colors";
 import { theme } from "../theme/theme";
 
@@ -44,7 +47,7 @@ export const AppHeader = ({
           sx={{ display: { xs: "inline-flex", md: "none" }, flexShrink: 0 }}
           aria-label="Open order list"
         >
-          <MenuRoundedIcon />
+          <MenuRounded />
         </IconButton>
 
         <Avatar
@@ -57,7 +60,7 @@ export const AppHeader = ({
             borderColor: colors.gold[300],
           }}
         >
-          <CakeRoundedIcon />
+          <CakeRounded />
         </Avatar>
 
         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -104,7 +107,7 @@ export const AppHeader = ({
           variant="outlined"
           disabled={newOrderDisabled}
           onClick={onNewOrder}
-          startIcon={<AddCircleRoundedIcon />}
+          startIcon={<AddCircleRounded />}
           sx={{
             flexShrink: 0,
             display: { xs: "none", sm: "inline-flex" },
@@ -126,7 +129,7 @@ export const AppHeader = ({
             px: 1,
           }}
         >
-          <AddCircleRoundedIcon fontSize="small" />
+          <AddCircleRounded fontSize="small" />
         </Button>
       </Toolbar>
     </AppBar>

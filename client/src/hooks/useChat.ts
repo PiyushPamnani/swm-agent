@@ -5,7 +5,7 @@ import {
   parseAssistantMessage,
   stripPartialMarkerTail,
 } from "../utils/parseAssistantMessage";
-import type { ChatMessage } from "../types/chat";
+import type { ChatMessage } from "../types";
 
 const makeId = (): string => {
   return crypto.randomUUID();

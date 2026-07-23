@@ -1,12 +1,15 @@
 import { Agent } from "@mastra/core/agent";
 import { Memory } from "@mastra/memory";
 import { PostgresStore } from "@mastra/pg";
+
 import { ollama } from "ai-sdk-ollama";
 
-import { getSystemPrompt } from "./system-prompt";
 import { sendOrderConfirmMessage } from "../tools/send-message";
+
 import { DATABASE_URL, pgSsl } from "../../lib/orderDb";
 import { EMPTY_ORDER_STATE, formatOrderStateBlock } from "../../lib/orderState";
+
+import { getSystemPrompt } from "./system-prompt";
 
 export const CHAT_MODEL = process.env.OLLAMA_MODEL;
 if (!CHAT_MODEL) {

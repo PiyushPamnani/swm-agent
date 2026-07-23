@@ -13,13 +13,16 @@ import {
   CircularProgress,
   Button,
 } from "@mui/material";
-import CakeRoundedIcon from "@mui/icons-material/CakeRounded";
-import AddCircleRoundedIcon from "@mui/icons-material/AddCircleRounded";
-import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
-import { useNavigate, useParams } from "react-router-dom";
-import { deleteThread, fetchThreads, type ThreadSummary } from "../api/threads";
+import {
+  CakeRounded,
+  AddCircleRounded,
+  DeleteOutlineRounded,
+} from "@mui/icons-material";
+import { useNavigate, useParams } from "react-router";
+import { deleteThread, fetchThreads } from "../api/threads";
 import { colors } from "../theme/colors";
 import { theme } from "../theme/theme";
+import type { ThreadSummary } from "../types";
 
 const SIDEBAR_WIDTH = 280;
 
@@ -59,7 +62,7 @@ const ThreadListContent = ({
         <Button
           fullWidth
           variant="contained"
-          startIcon={<AddCircleRoundedIcon />}
+          startIcon={<AddCircleRounded />}
           onClick={onNewOrder}
           sx={{
             borderRadius: 2.5,
@@ -109,7 +112,7 @@ const ThreadListContent = ({
                     },
                   }}
                 >
-                  <CakeRoundedIcon
+                  <CakeRounded
                     fontSize="small"
                     sx={{
                       mt: 0.4,
@@ -139,7 +142,7 @@ const ThreadListContent = ({
                       }}
                       sx={{ ml: 0.5, opacity: 0.6, "&:hover": { opacity: 1 } }}
                     >
-                      <DeleteOutlineRoundedIcon fontSize="small" />
+                      <DeleteOutlineRounded fontSize="small" />
                     </IconButton>
                   </Tooltip>
                 </ListItemButton>

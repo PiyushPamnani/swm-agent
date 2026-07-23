@@ -1,16 +1,9 @@
 import { useState } from "react";
 import { Box } from "@mui/material";
-import { Outlet, useNavigate } from "react-router-dom";
-import { ThreadSidebar } from "./ThreadSidebar";
+import { Outlet, useNavigate } from "react-router";
 
-export interface LayoutContext {
-  onMenuClick: () => void;
-  notifyThreadListChanged: () => void;
-  sessionEpoch: number;
-  sessionAssignedThreadId: string | null;
-  assignSessionThread: (threadId: string) => void;
-  startNewOrder: () => void;
-}
+import { ThreadSidebar } from "./ThreadSidebar";
+import type { LayoutContext } from "../types";
 
 export const Layout = () => {
   const navigate = useNavigate();

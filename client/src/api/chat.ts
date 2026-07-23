@@ -9,7 +9,7 @@ interface ErrorEventData {
   message: string;
 }
 
-export interface StreamChatHandlers {
+interface StreamChatHandlers {
   onThread?: (data: ThreadEventData) => void;
   onDelta?: (text: string) => void;
   onDone?: (data: ThreadEventData) => void;

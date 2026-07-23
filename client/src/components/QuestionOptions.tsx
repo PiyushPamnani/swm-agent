@@ -7,8 +7,7 @@ import {
   Stack,
   TextField,
 } from "@mui/material";
-import SendRoundedIcon from "@mui/icons-material/SendRounded";
-import EditRoundedIcon from "@mui/icons-material/EditRounded";
+import { SendRounded, EditRounded } from "@mui/icons-material";
 
 interface QuestionOptionsProps {
   options: string[];
@@ -58,7 +57,7 @@ export const QuestionOptions = ({
         ))}
         {allowOther && !showOtherInput && (
           <Chip
-            icon={<EditRoundedIcon sx={{ fontSize: 16 }} />}
+            icon={<EditRounded sx={{ fontSize: 16 }} />}
             label="Other"
             clickable={!disabled}
             disabled={disabled}
@@ -99,7 +98,7 @@ export const QuestionOptions = ({
                     disabled={disabled || !otherValue.trim()}
                     onClick={submitOther}
                   >
-                    <SendRoundedIcon fontSize="small" />
+                    <SendRounded fontSize="small" />
                   </IconButton>
                 </InputAdornment>
               ),

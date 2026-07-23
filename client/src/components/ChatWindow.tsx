@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 import { Box, CircularProgress, Stack, Typography } from "@mui/material";
-import CakeRoundedIcon from "@mui/icons-material/CakeRounded";
+import { CakeRounded } from "@mui/icons-material";
+
 import { MessageBubble } from "./MessageBubble";
-import type { ChatMessage } from "../types/chat";
 import { colors } from "../theme/colors";
 import { theme } from "../theme/theme";
+import type { ChatMessage } from "../types";
 
 interface ChatWindowProps {
   messages: ChatMessage[];
@@ -70,7 +71,7 @@ export const ChatWindow = ({
             mb: 1,
           }}
         >
-          <CakeRoundedIcon sx={{ fontSize: 32 }} />
+          <CakeRounded sx={{ fontSize: 32 }} />
         </Box>
         <Typography variant="h6" sx={{ fontFamily: theme.typography.h6 }}>
           Let's plan your cake!

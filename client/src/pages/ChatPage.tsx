@@ -1,11 +1,12 @@
 import { useCallback } from "react";
 import { Alert, Box, Snackbar } from "@mui/material";
-import { useNavigate, useOutletContext, useParams } from "react-router-dom";
+import { useNavigate, useOutletContext, useParams } from "react-router";
+
 import { AppHeader } from "../components/AppHeader";
 import { ChatWindow } from "../components/ChatWindow";
 import { ChatInput } from "../components/ChatInput";
 import { useChat } from "../hooks/useChat";
-import type { LayoutContext } from "../components/Layout";
+import type { LayoutContext } from "../types";
 
 export const ChatPage = () => {
   const { threadId } = useParams<{ threadId: string }>();
