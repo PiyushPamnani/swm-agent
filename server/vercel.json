@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm install",
+  "buildCommand": "echo 'No static build — this project is a single serverless function.'",
+  "outputDirectory": "public",
   "functions": {
     "api/index.ts": {
       "maxDuration": 60

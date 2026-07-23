@@ -1,0 +1,2 @@
+# Keeps an empty static output directory so Vercel serves no files and
+# every request falls through to the serverless function.

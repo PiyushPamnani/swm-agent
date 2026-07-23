@@ -19,6 +19,9 @@ export const pgSsl: boolean | ConnectionOptions = DATABASE_URL.includes(
 export const orderDb = new Pool({
   connectionString: DATABASE_URL,
   ssl: pgSsl,
+  max: Number(process.env.PG_POOL_MAX ?? 3),
+  idleTimeoutMillis: 10_000,
+  connectionTimeoutMillis: 10_000,
 });
 
 export async function migrateOrderDb(): Promise<void> {

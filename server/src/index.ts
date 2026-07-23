@@ -12,7 +12,19 @@ import { migrateOrderDb } from "./lib/orderDb";
 
 const app = express();
 const PORT = Number(process.env.PORT ?? 4000);
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN ?? "http://localhost:5173";
+
+const normalizeOrigin = (value: string) => value.trim().replace(/\/+$/, "");
+const CLIENT_ORIGINS = (process.env.CLIENT_ORIGIN ?? "http://localhost:5173")
+  .split(",")
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+if (!process.env.CLIENT_ORIGIN && process.env.NODE_ENV === "production") {
+  console.warn(
+    "\n⚠️  CLIENT_ORIGIN is not set — falling back to http://localhost:5173, " +
+      "so browser requests from the deployed frontend will fail CORS.\n",
+  );
+}
 
 if (!process.env.OLLAMA_API_KEY) {
   console.warn(
@@ -21,12 +33,28 @@ if (!process.env.OLLAMA_API_KEY) {
 }
 
 app.set("trust proxy", 1);
-app.use(helmet());
-app.use(cors({ origin: CLIENT_ORIGIN, credentials: true }));
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+      callback(null, CLIENT_ORIGINS.includes(normalizeOrigin(origin)));
+    },
+    credentials: true,
+  }),
+);
 app.use(express.json({ limit: "2mb" }));
 app.use(cookieParser());
 
-app.get("/api/health", (_req, res) => res.json({ ok: true }));
+app.get("/api/health", (_req, res) =>
+  res.json({
+    ok: true,
+    allowedOrigins: CLIENT_ORIGINS,
+    missingEnvVars: ["DATABASE_URL", "OLLAMA_MODEL", "GEMINI_API_KEY"].filter(
+      (key) => !process.env[key],
+    ),
+  }),
+);
 
 app.use("/api/chat", chatRouter);
 app.use("/api/threads", threadsRouter);
