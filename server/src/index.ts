@@ -50,7 +50,7 @@ app.get("/api/health", (_req, res) =>
   res.json({
     ok: true,
     allowedOrigins: CLIENT_ORIGINS,
-    missingEnvVars: ["DATABASE_URL", "OLLAMA_MODEL", "GEMINI_API_KEY"].filter(
+    missingEnvVars: ["DATABASE_URL", "GEMINI_API_KEY"].filter(
       (key) => !process.env[key],
     ),
   }),

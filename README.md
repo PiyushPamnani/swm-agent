@@ -6,8 +6,11 @@ way they'd message a shop on WhatsApp — describe the cake they want, or just s
 
 The repo has two apps in it:
 
-- `client/` — the chat UI (React + Vite + MUI)
-- `server/` — the API and the agent itself (Express + Mastra + Postgres)
+- `client/` — the chat UI (React + Vite + MUI) — deployed at `https://swm-agent-ykp3.vercel.app`
+- `server/` — the API and the agent itself (Express + Mastra + Postgres) — deployed at
+  `https://swm-agent.vercel.app`
+
+Both deploy to Vercel as two separate projects. See [Deploying](#deploying-to-vercel) below.
 
 ## How it works
 
@@ -26,8 +29,9 @@ The repo has two apps in it:
 ## Requirements
 
 - Node 20 or newer
-- A Postgres database — the server creates whatever tables it needs on first boot, so an empty
-  database is fine
+- A Postgres database. Running locally, the server creates whatever tables it needs on first boot,
+  so an empty database is fine. On Vercel there is no boot step — run `npm run migrate` once
+  yourself (see [Database migrations](#database-migrations))
 - A Cloudinary account (the free tier is enough) for image uploads
 - A Google AI Studio API key — Gemini powers both the chat agent and the order-state tracking
 - A WhatsApp Cloud API app, if you want order notifications. The app still works without one; it
@@ -48,13 +52,14 @@ npm run dev
 
 ```
 cd client
-cp .env.example .env
 npm install
 npm run dev
 ```
 
-The client runs at `http://localhost:5173` and talks to the server at `http://localhost:4000` by
-default. If you're running the server somewhere else, change `VITE_API_BASE_URL` in `client/.env`.
+The client runs at `http://localhost:5173`.
+
+> **Heads up:** to run against a local server, edit that file to `http://localhost:4000` — and remember to change it back
+> before committing, or the deployed frontend will call your laptop.
 
 ## Environment variables
 
@@ -62,39 +67,128 @@ Every secret the app needs lives in a local `.env` file, never in the code. `.gi
 every `.env` file except `.env.example`, so copy the example and fill in your own values —
 `.env.example` is safe to commit because it never holds real keys.
 
+The same variables must also be set in the Vercel dashboard for the deployed backend.
+
 **server/.env**
 
 | Variable | What it's for |
 |---|---|
-| `PORT` | Port the API listens on (defaults to 4000) |
-| `CLIENT_ORIGIN` | The client's origin, for CORS |
-| `DATABASE_URL` | Postgres connection string |
+| `PORT` | Port the API listens on locally (defaults to 4000). Ignored on Vercel |
+| `CLIENT_ORIGIN` | Allowed browser origin(s) for CORS. Accepts a comma-separated list; trailing slashes are ignored. **Must** be set in production or browser requests are blocked |
+| `DATABASE_URL` | Postgres connection string. Use a **pooled** endpoint in production (see below) |
+| `PG_POOL_MAX` | Max Postgres connections per instance (defaults to 3, tuned for serverless) |
 | `GEMINI_API_KEY` | Google Gemini key, used by the chat agent and the order-state extractor |
-| `OLLAMA_MODEL` | Required for the server to start today; the active chat model is Gemini above |
+| `OLLAMA_MODEL` | Is optional - the active chat model is Gemini above |
 | `OLLAMA_API_KEY` | Only produces a startup warning if it's missing |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Cloudinary credentials for reference image uploads |
 | `WHATSAPP_API_VERSION` | Graph API version (defaults to v22.0) |
 | `WHATSAPP_BUSINESS_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN` | Your WhatsApp Cloud API app |
 | `WHATSAPP_RECIPIENT_NUMBER` | The studio's number that should receive new orders |
 
-**client/.env**
+`DATABASE_URL`, and `GEMINI_API_KEY` are hard requirements — the server throws on
+startup without them.
 
-| Variable | What it's for |
+### Database migrations
+
+Every statement is idempotent, so this is safe to re-run:
+
+```
+cd server
+npm run migrate
+```
+
+Locally this also runs automatically before the server starts. On Vercel it does not — there is no
+long-lived boot step — so run it yourself against the production database whenever the schema
+changes.
+
+## Deploying to Vercel
+
+The backend is an Express app served by a **single serverless function**, not a long-lived server.
+A few pieces make that work:
+
+| File | Why it exists |
 |---|---|
-| `VITE_API_BASE_URL` | Base URL of the server |
+| `server/api/index.ts` | The function entrypoint. Vercel invokes only the **default export** — a named-only export makes every request fail with "This Serverless Function has crashed" |
+| `server/vercel.json` | Disables the static build and rewrites every path to the function |
+| `server/public/` | An intentionally empty output directory. Without it Vercel auto-detects `dist/` as static output and serves the compiled source instead of running the function |
+| `server/.vercelignore` | Keeps `dist/`, `node_modules/`, and `.env` files out of the deployment |
+
+`server/src/index.ts` exports the Express app and only calls `app.listen()` when `process.env.VERCEL`
+is unset, so the same file works locally and on Vercel.
+
+`api/index.ts` imports the app lazily inside a `try`/`catch`. Required env vars are validated at
+module load, and an import-time throw would otherwise surface as an opaque `FUNCTION_INVOCATION_FAILED`
+with no CORS headers — which the browser misreports as a CORS error. Instead you get readable JSON:
+
+```json
+{ "error": "Server failed to start.", "detail": "...", "missingEnvVars": ["DATABASE_URL"] }
+```
+
+### Project setup
+
+Two Vercel projects, each with its **Root Directory** set to the matching folder:
+
+| Project | Root Directory | Framework preset |
+|---|---|---|
+| Backend | `server` | Other |
+| Frontend | `client` | Vite |
+
+Set every `server/.env` variable on the backend project, plus `NODE_ENV=production` and
+`CLIENT_ORIGIN` pointing at the frontend origin (no trailing slash, no path):
+
+```
+CLIENT_ORIGIN=https://swm-agent-ykp3.vercel.app
+NODE_ENV=production
+```
+
+### Continuous deployment
+
+`.github/workflows/main.yml` deploys both projects on every push to `master` via the Vercel CLI. It
+needs these repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_BACKEND`, and
+`VERCEL_PROJECT_ID_FRONTEND`.
+
+### Things to watch
+
+- **Postgres connections.** Every concurrent invocation is its own process with its own pool, so
+  point `DATABASE_URL` at a pooled/PgBouncer endpoint (Neon's `-pooler` host, Supabase's pooler).
+  `PG_POOL_MAX` defaults to 3 per instance.
+- **Streaming timeouts.** `/api/chat` holds an SSE connection open while the agent replies.
+  `vercel.json` sets `maxDuration` to 60s, the Hobby-plan ceiling. A long turn (image plus tool
+  calls) can be cut off mid-stream; Pro allows up to 300s. This is the least comfortable part of
+  running a streaming agent on serverless.
+- **Cross-site cookies.** The session cookie is `SameSite=None; Secure` when `NODE_ENV=production`,
+  so the API must be served over HTTPS and `CLIENT_ORIGIN` must match exactly.
+
+### Health check
+
+```
+curl -s https://swm-agent.vercel.app/api/health
+```
+
+```json
+{ "ok": true, "allowedOrigins": ["https://swm-agent-ykp3.vercel.app"], "missingEnvVars": [] }
+```
+
+A non-empty `missingEnvVars` names exactly what still needs setting.
 
 ## Project layout
 
 ```
-server/src
-  routes/          Express routes — chat, threads, image upload
-  lib/             Postgres, Cloudinary, session handling, order-state tracking
-  mastra/
-    agents/        The agent itself and its system prompt
-    tools/         Tools the agent can call (currently: sending the WhatsApp order)
+server
+  api/index.ts     Vercel serverless entrypoint (default export + boot error boundary)
+  public/          Empty static output dir, so all routes fall through to the function
+  vercel.json      Routing, build and function config
+  src/
+    index.ts       Express app — exported for Vercel, listens only when run directly
+    migrate.ts     Standalone, idempotent schema migration (npm run migrate)
+    routes/        Express routes — chat, threads, image upload
+    lib/           Postgres, Cloudinary, session handling, order-state tracking
+    mastra/
+      agents/      The agent itself and its system prompt
+      tools/       Tools the agent can call (currently: sending the WhatsApp order)
 
 client/src
-  api/             Fetch calls to the server
+  api/             Fetch calls to the server (config.ts holds the backend URL)
   components/      Chat UI pieces
   hooks/           useChat — the streaming chat state machine
   pages/           Routed pages
@@ -111,9 +205,9 @@ TypeScript just wires up streaming, memory, and the WhatsApp tool call.
 ## Building for production
 
 ```
-# server
+# server — only needed for a traditional always-on host; Vercel builds the function itself
 cd server && npm run build && npm run start
 
 # client
-cd client && npm run build   # outputs to client/dist — serve it with whatever static host you use
+cd client && npm run build   # outputs to client/dist
 ```

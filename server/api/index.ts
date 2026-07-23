@@ -13,7 +13,7 @@ const loadApp = (): Promise<ExpressLike> => {
   return appPromise;
 };
 
-const REQUIRED_ENV = ["DATABASE_URL", "OLLAMA_MODEL", "GEMINI_API_KEY"];
+const REQUIRED_ENV = ["DATABASE_URL", "GEMINI_API_KEY"];
 
 export const handler = async (req: IncomingMessage, res: ServerResponse) => {
   try {

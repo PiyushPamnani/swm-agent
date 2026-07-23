@@ -8,13 +8,13 @@ import { z } from "zod";
 
 import { orderDb } from "./orderDb";
 
-const EXTRACTION_MODEL = process.env.OLLAMA_MODEL;
-if (!EXTRACTION_MODEL) {
-  throw new Error(
-    "OLLAMA_MODEL must be set to a valid model name available on your Ollama " +
-      "endpoint — the server refuses to start without it.",
-  );
-}
+// const EXTRACTION_MODEL = process.env.OLLAMA_MODEL;
+// if (!EXTRACTION_MODEL) {
+//   throw new Error(
+//     "OLLAMA_MODEL must be set to a valid model name available on your Ollama " +
+//       "endpoint — the server refuses to start without it.",
+//   );
+// }
 
 export const orderStateSchema = z.object({
   name: z.string().nullable(),
