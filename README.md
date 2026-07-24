@@ -104,24 +104,33 @@ changes.
 ## Deploying to Vercel
 
 The backend is an Express app served by a **single serverless function**, not a long-lived server.
-A few pieces make that work:
+The whole app is bundled into one self-contained ESM file that Vercel runs as that function.
 
 | File | Why it exists |
 |---|---|
-| `server/api/index.ts` | The function entrypoint. Vercel invokes only the **default export** — a named-only export makes every request fail with "This Serverless Function has crashed" |
-| `server/vercel.json` | Disables the static build and rewrites every path to the function |
-| `server/public/` | An intentionally empty output directory. Without it Vercel auto-detects `dist/` as static output and serves the compiled source instead of running the function |
+| `server/esbuild.config.mjs` | Bundles `src/index.ts` and all dependencies into `api/index.js` as **ESM** |
+| `server/api/index.js` | The function entrypoint — **generated** by the build, git-ignored, never committed |
+| `server/vercel.json` | Runs the bundle step (`buildCommand`), keeps the static output empty, and rewrites every path to the function |
+| `server/public/` | An intentionally empty static output directory. Without it Vercel auto-detects `dist/` as static output and serves the compiled source instead of running the function |
 | `server/.vercelignore` | Keeps `dist/`, `node_modules/`, and `.env` files out of the deployment |
 
 `server/src/index.ts` exports the Express app and only calls `app.listen()` when `process.env.VERCEL`
-is unset, so the same file works locally and on Vercel.
+is unset, so the same source works locally and on Vercel.
 
-`api/index.ts` imports the app lazily inside a `try`/`catch`. Required env vars are validated at
-module load, and an import-time throw would otherwise surface as an opaque `FUNCTION_INVOCATION_FAILED`
-with no CORS headers — which the browser misreports as a CORS error. Instead you get readable JSON:
+**Why an ESM bundle, specifically.** `package.json` sets `"type": "module"`, so Node loads every
+`.js` as ESM. The build therefore emits ESM (`format: "esm"`). Emitting CommonJS instead is what
+caused the recurring "This Serverless Function has crashed" — a CJS bundle uses `module.exports`,
+which does not exist in an ESM context (`ReferenceError: module is not defined`). Bundling everything
+into one file also means there is **no runtime module resolution** on Vercel, which avoids the
+`Cannot find module '../src/index'` failures seen with un-bundled dynamic imports.
 
-```json
-{ "error": "Server failed to start.", "detail": "...", "missingEnvVars": ["DATABASE_URL"] }
+**Build the exact artifact locally before deploying:**
+
+```
+cd server
+npm run vercel-build          # produces api/index.js (ESM)
+head -c 80 api/index.js       # first line must start with `import ... from 'module'` (ESM),
+                              # not `module.exports` (CJS) — CJS is the crash.
 ```
 
 ### Project setup

@@ -11,7 +11,7 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "migrate": "tsx src/migrate.ts",
-    "vercel-build": "esbuild src/index.ts --bundle --platform=node --target=node20 --format=cjs --outfile=api/index.js"
+    "vercel-build": "node esbuild.config.mjs"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",

@@ -3,6 +3,8 @@ node_modules/
 *.log
 .DS_Store
 
+server/api/index.js
+
 .env
 .env.*
 !.env.example
